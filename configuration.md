@@ -9,11 +9,21 @@ These examples configure the same `captcha-protect` middleware and attach it to 
 
     ```bash
     --experimental.plugins.captcha-protect.modulename=github.com/libops/captcha-protect
-    --experimental.plugins.captcha-protect.version=v1.14.0
+    --experimental.plugins.captcha-protect.version=v1.16.0
+    ```
+
+    Or use the equivalent install configuration in YAML:
+
+    ```yaml
+    experimental:
+      plugins:
+        captcha-protect:
+          moduleName: github.com/libops/captcha-protect
+          version: v1.16.0
     ```
 
 !!! warning "Unsupported v2 tags"
-    `v2.0.0`, `v2.0.1`, and `v2.0.2` were withdrawn because Traefik cannot load them. Use `v1.14.0` or a newer v1 release, and do not pin or recreate those v2 tags.
+    `v2.0.0`, `v2.0.1`, and `v2.0.2` were withdrawn because Traefik cannot load them. Use `v1.16.0` or a newer v1 release, and do not pin or recreate those v2 tags.
 
 !!! warning
     `secretKey` values in labels or tags may be visible to users who can inspect Docker, ECS, Consul, Nomad, or similar provider metadata. Use structured files or secret-aware deployment tooling when that metadata is not tightly controlled.
