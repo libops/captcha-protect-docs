@@ -12,25 +12,26 @@ Source repository: <https://github.com/libops/captcha-protect>
 
 ```mermaid
 flowchart TD
-    Client(Client accesses path on website) --> IP{Has client passed captcha challenge in the last 24h?}
-    IP -- Yes --> Continue(Go to original destination)
-    IP -- No --> IP_BYPASS{Is client IP excluded by captcha-protect config?}
-    IP_BYPASS -- Yes --> Continue(Go to original destination)
-    IP_BYPASS -- No --> GOOD_BOT{Is client IP hostname in allowed bot list?}
-    GOOD_BOT -- No --> PROTECTED_ROUTE{Is this route protected?}
-    GOOD_BOT -- Yes --> CANONICAL_URL_BOT{Are there URL parameters?}
-    CANONICAL_URL_BOT -- Yes --> PROTECTED_ROUTE{Is this route prefix in protectRoutes?}
-    CANONICAL_URL_BOT -- No --> Continue(Go to original destination)
-    PROTECTED_ROUTE -- Yes --> REDIRECT(Redirect to /challenge)
-    PROTECTED_ROUTE -- No --> Continue(Go to original destination)
-    REDIRECT --> CIRCUIT{Is circuit breaker open?}
-    CIRCUIT -- Yes --> POJ_CHALLENGE{Proof-of-Javascript challenge}
-    CIRCUIT -- No --> CAPTCHA_CHALLENGE{turnstile/recaptcha/hcaptcha challenge}
-    POJ_CHALLENGE -- Pass --> Continue(Go to original destination)
-    POJ_CHALLENGE -- Fail --> Stuck
-    CAPTCHA_CHALLENGE -- Pass --> Continue(Go to original destination)
-    CAPTCHA_CHALLENGE -- Fail --> Stuck
+    Client[Client request] --> Method{Protected HTTP method?}
+    Method -- No --> Continue[Continue to service]
+    Method -- Yes --> Verified{IP verification still cached?}
+    Verified -- Yes --> Continue
+    Verified -- No --> Bypass{Exempt IP, user agent, or eligible bot?}
+    Bypass -- Yes --> Continue
+    Bypass -- No --> Route{Route and extension protected?}
+    Route -- No --> Continue
+    Route -- Yes --> Challenge[Redirect to challengeURL or show challenge on page]
+    Challenge --> Provider{PoJ configured or circuit breaker open?}
+    Provider -- Yes --> PoJ[PoJ callback after pojDelaySeconds]
+    Provider -- No --> External[Turnstile, reCAPTCHA, or hCaptcha]
+    PoJ --> Submit[Submit challenge form]
+    External --> Submit
+    Submit --> Valid{Verification succeeds?}
+    Valid -- Yes --> Cache[Cache IP verification and redirect to destination]
+    Valid -- No --> Rejected[Reject challenge]
 ```
+
+SEO bot bypasses apply to query URLs unless `protectParameters: "true"`. UptimeRobot bypasses apply to query URLs regardless of that setting. The default verification window is 24 hours; circuit-breaker fallback verification lasts one hour.
 
 ## Documentation
 

@@ -295,6 +295,15 @@ The examples use `window: 864000`. Any non-exempt client IP is immediately chall
 
     HTTP response status code for the challenge page. When `challengeURL` is blank, the default is `429`.
 
+### Proof Of JavaScript
+
+`pojDelaySeconds`
+:   Type: `int`; default: `0`.
+
+    Additional browser delay, in whole seconds, before the PoJ script invokes the challenge callback. Applies to both `captchaProvider: poj` and circuit-breaker fallback. `0` invokes the callback immediately, preserving existing behavior. Values must be between `0` and `2147483` (the browser timer limit). See [PoJ examples](circuit-breaker.md#proof-of-javascript-delay).
+
+    This is a client-side delay, so clients can bypass it; it does not enforce a server-side waiting period. Custom templates may add their own submission delay. The default template waits another second after the callback.
+
 ### Provider Health
 
 `periodSeconds`
